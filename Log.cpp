@@ -82,7 +82,13 @@ void Log(unsigned int level, const char* fmt, ...)
 
 	va_end(vl);
 
-	if (m_mqtt != nullptr && level >= m_mqttLevel && m_mqttLevel != 0U)
+	// Suppress M17 and NXDN debug traffic on MQTT only.
+        const bool filteredModeDebug = level == 1U &&
+                (::strstr(buffer + 3U, " M17,") != nullptr ||
+                 ::strstr(buffer + 3U, " NXDN,") != nullptr);
+
+        if (m_mqtt != nullptr && level >= m_mqttLevel &&
+            m_mqttLevel != 0U && !filteredModeDebug)
 		m_mqtt->publish("log", buffer);
 
 	if (level >= m_displayLevel && m_displayLevel != 0U) {
